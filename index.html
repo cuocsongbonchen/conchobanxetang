@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALIBABA DI XE BAGA</title>
+  <link rel="icon" href="Anh-Cho-Meme-4-1.jpg">
+
+  <style>
+    /* ========= CÀI ĐẶT CHUNG ========= */
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      overflow: hidden;
+      /* Không cho cuộn trang */
+      margin: 0;
+      padding: 0;
+      background-color: #000;
+    }
+
+    /* 🌌 KHU VỰC GAME - bao quanh toàn bộ trò chơi */
+    .baoquanh {
+      background-image: url(nen.gif);
+      /* Ảnh nền map 1 */
+      height: 100vh;
+      background-size: cover;
+      background-position: center;
+      position: relative;
+    }
+
+    /* 🚜 XE TĂNG NGƯỜI CHƠI */
+    .khoi {
+      background-image: url(xetang.png);
+      /* Hình xe tăng */
+      background-size: cover;
+      background-position: center;
+      width: 120px;
+      height: 120px;
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      border-radius: 50%;
+    }
+
+    /* 🌈 Hiệu ứng chuyển map (fade giữa 2 map) */
+    .fade-transition {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transition: opacity 2s ease;
+      z-index: 1;
+    }
+
+    /* ✈️ KẺ ĐỊCH (máy bay hoặc tên lửa) */
+    .long {
+      width: 80px;
+      animation: maybaydi 2s linear forwards;
+      /* Rơi xuống từ trên xuống */
+      position: absolute;
+    }
+
+    @keyframes maybaydi {
+      0% {
+        transform: translateY(0) rotate(180deg);
+      }
+
+      100% {
+        transform: translateY(110vh) rotate(180deg);
+      }
+    }
+
+    /* 🎯 HIỂN THỊ ĐIỂM SỐ */
+    #point {
+      font-size: 28px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 20px;
+      border-radius: 12px;
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      font-weight: 600;
+      box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(4px);
+      z-index: 3;
+    }
+
+    /* ❤️ HIỂN THỊ MÁU (TIM) */
+    #hearts {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      z-index: 3;
+      display: flex;
+      gap: 10px;
+    }
+
+    #hearts img {
+      width: 40px;
+      height: 40px;
+    }
+
+    /* 🔫 ĐẠN */
+    .dan {
+      width: 5px;
+      position: absolute;
+      z-index: 1;
+      animation: bandan 1s linear forwards;
+      /* Đạn bay lên */
+      pointer-events: none;
+      /* Không va chạm chuột */
+    }
+
+    @keyframes bandan {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(-120vh);
+      }
+    }
+
+    /* 💥 HIỆU ỨNG NỔ */
+    .smoke {
+      width: 100px;
+      position: absolute;
+      z-index: 1;
+    }
+
+    /* 📜 MÀN HÌNH START & GAME OVER */
+    .over,
+    .start-screen {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 10;
+      color: white;
+      animation: fadeIn 0.5s ease;
+      text-align: center;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Tiêu đề trong màn hình start/over */
+    .over h1,
+    .start-screen h1 {
+      font-size: 60px;
+      margin-bottom: 20px;
+      text-shadow: 0 0 20px #ff00ff;
+    }
+
+    /* Nút bấm chung */
+    .over button,
+    .start-screen button {
+      padding: 15px 40px;
+      font-size: 22px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff00cc, #3333ff);
+      color: white;
+      transition: 0.3s;
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.4);
+    }
+
+    .over button:hover,
+    .start-screen button:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px rgba(255, 0, 255, 0.8);
+    }
+
+    /* Khung hướng dẫn trong màn start */
+    .huongdan {
+      max-width: 500px;
+      font-size: 20px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 25px;
+      line-height: 1.6;
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 🎮 KHU VỰC GAME -->
+  <div class="baoquanh" id="baoquanh">
+    <!-- Xe tăng người chơi -->
+    <div class="khoi" id="minh" style="transform: translate(910px, 845px);"></div>
+
+    <!-- Kẻ địch sinh ra trong đây -->
+    <div id="longdepzai1"></div>
+
+    <!-- Hiển thị điểm -->
+    <div id="point">Điểm: 0</div>
+
+    <!-- Hiển thị tim -->
+    <div id="hearts">
+      <img src="traitim.gif" id="heart1">
+      <img src="traitim.gif" id="heart2">
+      <img src="traitim.gif" id="heart3">
+      <img src="traitim.gif" id="heart4">
+    </div>
+
+    <!-- Màn hình bắt đầu game -->
+    <div class="start-screen" id="start" style="display: flex;">
+      <h1>🚀 Game Xe Tăng 🚀</h1>
+      <div class="huongdan">
+        <p><b>Hướng dẫn chơi:</b></p>
+        <p>⬅️ ➡️ – Di chuyển xe tăng</p>
+        <p>␣ <b>Space</b> – Bắn đạn</p>
+        <p>Tránh va chạm với máy bay địch để sống sót!</p>
+      </div>
+      <button onclick="startGame()">Bắt đầu chơi</button>
+    </div>
+
+    <!-- Màn hình khi thua -->
+    <div class="over" id="over">
+      <h1>GAME OVER</h1>
+      <h2 id="finalScore">Điểm của bạn: 0</h2>
+      <h3 id="highScore">🏆 Điểm cao nhất: 0</h3>
+      <button onclick="restart()">Chơi lại</button>
+    </div>
+  </div>
+
+  <script>
+    /* ========= BIẾN CHÍNH ========= */
+    let hp = 4; // số mạng
+    let tangtoc = 30; // tốc độ di chuyển tối đa
+    let checkhp = true; // tạm khoá khi bị trừ máu để tránh trừ liên tục
+    let a = document.getElementById("minh"); // xe tăng
+    let baoquanh = document.getElementById("baoquanh"); // vùng game
+    let x = baoquanh.clientWidth / 2 - a.clientWidth / 2; // vị trí ngang ban đầu
+    let y = baoquanh.clientHeight - a.clientHeight; // vị trí dọc (dưới cùng)
+    let step = 10; // tốc độ di chuyển mỗi lần bấm
+    let minhX = window.innerWidth - 100; // giới hạn bên phải
+    let minhY = window.innerHeight - 100; // giới hạn dưới
+    let keys = {}; // lưu phím bấm
+    let stargame = false; // đã bắt đầu game chưa
+    let giunut = null; // interval bắn đạn
+    let point = 0; // điểm số
+
+    /* Danh sách máy bay */
+    const jetlist = ["maybay.gif", "maybay.gif", "maybay.gif"];
+    let enemyType = "maybay"; // Loại kẻ địch hiện tại
+
+    /* Điểm cao nhất lưu local */
+    let highScore = localStorage.getItem("highScore") ? parseInt(localStorage.getItem("highScore")) : 0;
+
+    /* Biến điều chỉnh độ khó */
+    let spawnInterval = 1000; // khoảng thời gian sinh địch
+    let fallSpeed = 2; // tốc độ rơi
+    let spawnTimer = null; // timer sinh địch
+
+    /* Biến quản lý map */
+    let currentMap = 1;
+    let changingMap = false;
+    let mapCycleEnded = false;
+
+    /* Lắng nghe phím bấm */
+    document.addEventListener("keydown", (e) => {
+      keys[e.code] = true;
+      if (stargame && e.code === "Space" && giunut === null) {
+        dan(); // bắn 1 viên đầu tiên
+        giunut = setInterval(dan, 300); // sau đó bắn liên tục
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      keys[e.code] = false;
+      if (e.code === "Space") {
+        clearInterval(giunut);
+        giunut = null;
+      }
+    });
+
+    /* Hàm di chuyển xe tăng */
+    function move() {
+      if (!stargame) return;
+      if (keys["ArrowLeft"] && x - step >= 0) x -= step;
+      if (keys["ArrowRight"] && x + step <= minhX) x += step;
+      a.style.transform = `translate(${x}px, ${y}px)`;
+      checkCollision(); // kiểm tra va chạm
+      requestAnimationFrame(move); // lặp lại mỗi khung hình
+    }
+
+    /* ✈️ Sinh kẻ địch mới */
+    function longdepzai() {
+      if (stargame) {
+        const jetjet = document.createElement("img");
+
+        if (enemyType === "tenlua") {
+          jetjet.src = "tenlua.gif";
+          jetjet.style.transform = "rotate(180deg)";
+          jetjet.style.width = "120px";
+          jetjet.style.height = "120px";
+        } else {
+          jetjet.src = jetlist[Math.floor(Math.random() * 3)];
+          jetjet.style.width = "80px";
+          jetjet.style.height = "80px";
+          jetjet.style.transform = "rotate(180deg)";
+        }
+
+        jetjet.classList.add("long");
+        jetjet.style.left = Math.random() * 90 + "vw"; // vị trí ngẫu nhiên theo ngang
+        jetjet.style.animation = `maybaydi ${fallSpeed}s linear forwards`;
+        document.getElementById("longdepzai1").appendChild(jetjet);
+        jetjet.addEventListener("animationend", () => jetjet.remove());
+      }
+    }
+
+    /* Bắt đầu sinh kẻ địch */
+    function startSpawning() {
+      if (spawnTimer) clearInterval(spawnTimer);
+      spawnTimer = setInterval(longdepzai, spawnInterval);
+    }
+
+    /* Cập nhật hiển thị tim */
+    function updateHearts() {
+      for (let i = 1; i <= 4; i++) {
+        const heart = document.getElementById("heart" + i);
+        heart.style.display = i <= hp ? "inline" : "none";
+      }
+    }
+
+    /* Kiểm tra va chạm (đạn - địch, xe tăng - địch) */
+    function checkCollision() {
+      const player = a.getBoundingClientRect();
+      const jets = document.querySelectorAll(".long");
+
+      jets.forEach(jet => {
+        const rect = jet.getBoundingClientRect();
+
+        // 🚗 va chạm với xe tăng
+        if (
+          player.left < rect.right &&
+          player.right > rect.left &&
+          player.top < rect.bottom &&
+          player.bottom > rect.top
+        ) {
+          if (checkhp) {
+            hp -= 1;
+            updateHearts();
+            checkhp = false;
+            setTimeout(() => { checkhp = true; }, 500); // tránh trừ liên tiếp
+            if (hp <= 0) {
+              stargame = false;
+              document.getElementById("finalScore").innerHTML = "Điểm của bạn: " + point;
+              if (point > highScore) {
+                highScore = point;
+                localStorage.setItem("highScore", highScore);
+              }
+              document.getElementById("highScore").innerHTML = "🏆 Điểm cao nhất: " + highScore;
+              document.getElementById("over").style.display = "flex";
+              clearInterval(spawnTimer);
+            }
+          }
+        }
+
+        // 💥 Đạn va chạm với địch
+        const bullets = document.querySelectorAll(".dan");
+        bullets.forEach(bullet => {
+          const bulletRect = bullet.getBoundingClientRect();
+          if (
+            bulletRect.left < rect.right &&
+            bulletRect.right > rect.left &&
+            bulletRect.top < rect.bottom &&
+            bulletRect.bottom > rect.top
+          ) {
+            jet.remove();
+            bullet.remove();
+            point += 1;
+            document.getElementById("point").innerHTML = "💥 Điểm: " + point;
+            adjustDifficulty(); // tăng độ khó
+
+            // hiệu ứng nổ
+            const smoke = document.createElement("img");
+            smoke.src = "bom.gif";
+            smoke.classList.add("smoke");
+            smoke.style.left = rect.left + 25 + "px";
+            smoke.style.top = rect.top + 25 + "px";
+            baoquanh.appendChild(smoke);
+            setTimeout(() => smoke.remove(), 500);
+          }
+        });
+      });
+    }
+
+    /* 🎮 Điều chỉnh độ khó & chuyển map */
+    function adjustDifficulty() {
+      if (point % 10 === 0) {
+        if (spawnInterval > 200) spawnInterval -= 50;
+        if (fallSpeed > 0.8) fallSpeed -= 0.2;
+        if (step < tangtoc) step += 2;
+        startSpawning();
+      }
+
+      if (mapCycleEnded) return;
+
+      // đủ điểm -> sang map 2
+      if (point >= 10 && currentMap === 1 && !changingMap) {
+        changeMap(2);
+      }
+
+      // đủ điểm map 2 -> quay lại map 1 và kết thúc vòng lặp map
+      if (point >= 15 && currentMap === 2 && !changingMap) {
+        changeMap(1, true);
+      }
+    }
+
+    /* 🌍 Chuyển map với hiệu ứng fade */
+    function changeMap(mapNumber, endCycle = false) {
+      changingMap = true;
+      clearInterval(spawnTimer);
+
+      const fadeLayer = document.createElement("div");
+      fadeLayer.classList.add("fade-transition");
+      fadeLayer.style.backgroundImage = mapNumber === 2 ? "url('nen2.gif')" : "url('nen.gif')";
+      baoquanh.appendChild(fadeLayer);
+
+      setTimeout(() => fadeLayer.style.opacity = "1", 100);
+
+      setTimeout(() => {
+        baoquanh.style.backgroundImage = mapNumber === 2 ? "url('nen2.gif')" : "url('nen.gif')";
+        fadeLayer.remove();
+
+        if (mapNumber === 2) {
+          enemyType = "tenlua"; // sang map 2: đổi địch + đạn
+          fallSpeed = 1;
+          spawnInterval = 800;
+          step += 1;
+        } else {
+          enemyType = "maybay"; // quay lại map 1
+          spawnInterval = 1000;
+          fallSpeed = 2;
+          step = 10;
+        }
+
+        currentMap = mapNumber;
+        startSpawning();
+        changingMap = false;
+
+        if (endCycle) {
+          mapCycleEnded = true;
+          console.log("🌍 Đã quay lại Map 1 và sẽ không đổi map nữa!");
+        }
+      }, 2000);
+    }
+
+    /* 🔁 Chơi lại */
+    function restart() {
+      currentMap = 1;
+      enemyType = "maybay";
+      changingMap = false;
+      mapCycleEnded = false;
+      baoquanh.style.backgroundImage = "url('nen.gif')";
+      stargame = true;
+      document.getElementById("over").style.display = "none";
+      document.getElementById("longdepzai1").innerHTML = "";
+      point = 0;
+      hp = 4;
+      updateHearts();
+      spawnInterval = 1000;
+      fallSpeed = 2;
+      step = 10;
+      document.getElementById("point").innerHTML = "💥 Điểm: 0";
+      startSpawning();
+      move();
+    }
+
+    /* ▶️ Bắt đầu chơi từ màn hình start */
+    function startGame() {
+      // Ẩn màn hình start
+      document.getElementById("start").style.display = "none";
+      // Bật trạng thái game đang chạy
+      stargame = true;
+      // Cập nhật tim hiển thị
+      updateHearts();
+      // Bắt đầu sinh địch
+      startSpawning();
+      // Bắt đầu vòng lặp di chuyển (requestAnimationFrame)
+      move();
+    }
+
+    /* 🔫 Hàm tạo đạn (đạn khác nhau theo từng map) */
+    function dan() {
+      const bullet = document.createElement("img");
+
+      // Nếu đang ở map 2 (enemyType === "tenlua") thì dùng đạn to hơn
+      if (enemyType === "tenlua") {
+        bullet.src = "danlua.png"; // file ảnh bạn chuẩn bị
+        // Gán kích thước phù hợp cho đạn map 2
+        bullet.style.width = "50px";
+        bullet.style.height = "60px";
+      } else {
+        // Map 1: đạn nhỏ
+        bullet.src = "dan.png"; // file ảnh bạn chuẩn bị
+        bullet.style.width = "15px";
+        bullet.style.height = "30px";
+      }
+
+      // Lớp CSS để đạn áp dụng animation (bandan)
+      bullet.classList.add("dan");
+
+      // Vị trí xuất phát của đạn: ở giữa nòng xe tăng
+      const tankRect = a.getBoundingClientRect();
+      const containerRect = baoquanh.getBoundingClientRect();
+
+      // Lấy chiều rộng đạn (parseInt để dùng được trong phép tính)
+      const bulletWidth = parseInt(bullet.style.width);
+
+      // Tính toạ độ left và top trong container (baoquanh)
+      const leftInContainer =
+        (tankRect.left - containerRect.left) + (a.clientWidth / 2) - (bulletWidth / 2);
+      const topInContainer =
+        (tankRect.top - containerRect.top) + 10; // đặt đạn hơi trên thân xe
+
+      // Gán vị trí cho đạn
+      bullet.style.left = leftInContainer + "px";
+      bullet.style.top = topInContainer + "px";
+
+      // Thêm vào DOM
+      baoquanh.appendChild(bullet);
+
+      // Khi animation bay lên kết thúc, remove phần tử đạn
+      bullet.addEventListener("animationend", () => bullet.remove());
+    }
+
+  </script>
+</body>
+
+</html>
